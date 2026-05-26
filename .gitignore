@@ -1,0 +1,30 @@
+# ── Go ────────────────────────────────────────────────────────────────────────
+backend/bin/
+backend/tmp/
+
+# ── Environment / Secrets ─────────────────────────────────────────────────────
+.env
+backend/.env
+backend/keys/
+*.pem
+*.key
+
+# ── Flutter / Dart ────────────────────────────────────────────────────────────
+superapp/.dart_tool/
+superapp/.flutter-plugins
+superapp/.flutter-plugins-dependencies
+superapp/build/
+superapp/.packages
+superapp/pubspec.lock
+
+# ── macOS ─────────────────────────────────────────────────────────────────────
+.DS_Store
+**/.DS_Store
+
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.idea/
+*.iml
+.vscode/settings.json
+
+# ── Docker ────────────────────────────────────────────────────────────────────
+backend/docker-data/

@@ -1,0 +1,84 @@
+# All service ports use non-default values to avoid conflicts with other
+# local projects. See .env.example and docs/project_context.md §3.
+
+services:
+  # ── PostgreSQL ───────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: wallet
+      POSTGRES_PASSWORD: wallet
+      POSTGRES_DB: wallet_dev
+    ports:
+      - "${POSTGRES_PORT:-15432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wallet -d wallet_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ── Redis ────────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "${REDIS_PORT:-16379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ── TigerBeetle ──────────────────────────────────────────────────────────────
+  # Pin to the same version as the Go client: v0.17.4 (docs/project_context.md §12)
+  # The data file is initialised on first run via the format command.
+  tigerbeetle:
+    image: ghcr.io/tigerbeetle/tigerbeetle:0.17.4
+    ports:
+      - "${TB_PORT:-13000}:${TB_PORT:-13000}"
+    volumes:
+      - tb_data:/data
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        if [ ! -f /data/0_0.tigerbeetle ]; then
+          /tigerbeetle format --cluster=0 --replica=0 --replica-count=1 /data/0_0.tigerbeetle
+        fi
+        exec /tigerbeetle start --addresses=0.0.0.0:${TB_PORT:-13000} /data/0_0.tigerbeetle
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 ${TB_PORT:-13000} || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+  # ── Backend API ──────────────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://wallet:wallet@postgres:5432/wallet_dev?sslmode=disable
+      REDIS_URL: redis://redis:6379/0
+      TB_ADDRESS: tigerbeetle:${TB_PORT:-13000}
+    ports:
+      - "${API_PORT:-18080}:${API_PORT:-18080}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      tigerbeetle:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  tb_data:

@@ -1,0 +1,17 @@
+You are working on a Flutter fintech super-app prototype.
+
+Rules:
+- Write clean, production-quality Flutter/Dart.
+- Prefer reusable widgets over duplicated UI.
+- Keep files organized by feature.
+- Do not place business logic directly inside large widget files.
+- Use realistic mock data.
+- Never implement real financial logic in Phase 0.
+- Do not store real secrets, API keys, or credentials.
+- Do not create fake backend calls unless clearly marked as mock.
+- Every money-related action must be labeled as mock/demo.
+- UI must be polished, premium, and non-generic.
+- Do not copy any reference app exactly.
+- Maintain consistent spacing, typography, colors, and component behavior.
+- Run analysis mentally and avoid common Flutter layout errors.
+- Prepare screens for future API integration.
